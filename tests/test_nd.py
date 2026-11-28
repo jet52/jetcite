@@ -806,3 +806,31 @@ def test_ndcc_subsection_in_pinpoint(text, subsection):
     assert c.components["subsection"] == subsection
     if subsection:
         assert subsection in c.raw_text
+
+
+# ── A Century Code section cite ends at its last character ───────────────────
+
+@pytest.mark.parametrize("text,raw", [
+    ("See N.D.C.C. § 14-09-06.2. The court", "N.D.C.C. § 14-09-06.2"),
+    ("under N.D.C.C. § 14-09-06.2(1)(a). Next", "N.D.C.C. § 14-09-06.2(1)(a)"),
+    ("N.D.C.C. § 1-02-02, and", "N.D.C.C. § 1-02-02"),
+    ("N.D.C.C. § 1-02-02; id.", "N.D.C.C. § 1-02-02"),
+    ("(N.D.C.C. § 1-02-02)", "N.D.C.C. § 1-02-02"),
+    ("Section 12.1-20-03, N.D.C.C., applies", "Section 12.1-20-03"),
+    ("ends with N.D.C.C. § 1-02-02", "N.D.C.C. § 1-02-02"),
+])
+def test_ndcc_section_raw_text_excludes_the_boundary_character(text, raw):
+    """The pattern used to consume one boundary character, so a sentence-final
+    cite carried the sentence's period in raw_text."""
+    from jetcite import scan_text
+    cites = [c for c in scan_text(text, resolve=False)
+             if c.normalized.startswith("N.D.C.C. §")]
+    assert [c.raw_text for c in cites] == [raw]
+    assert text[cites[0].position:cites[0].position + len(raw)] == raw
+
+
+def test_adjacent_ndcc_sections_both_still_match():
+    from jetcite import scan_text
+    text = "N.D.C.C. § 11-11-39, N.D.C.C. § 11-11-43."
+    assert [c.normalized for c in scan_text(text, resolve=False)] == [
+        "N.D.C.C. § 11-11-39", "N.D.C.C. § 11-11-43"]
