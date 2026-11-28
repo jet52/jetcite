@@ -890,6 +890,53 @@ class TestQuotedMatterAntecedents:
         spans = _quoted_spans(text)
         assert spans == [(7, text.index("\n"))]
 
+    # ── Block quotes marked with the markdown ">" prefix ─────────────────
+
+    # An indented block quote has no quotation marks. extract_text.py marks
+    # each block-quote paragraph with "> "; a case cited inside one must not
+    # capture the Id. that follows the quotation.
+    BLOCK_TEXT = (
+        "[¶5] We addressed this in State v. Abel, 2020 ND 10, ¶ 5:\n\n"
+        "> The rule in Crow v. Dove, 500 N.W.2d 100, 104 (N.D. 1993), "
+        "controls here.\n\n"
+        "Id. ¶ 6. The district court followed it.\n"
+    )
+
+    def test_id_skips_case_cited_inside_marked_block_quote(self):
+        pins = self._pins(self.BLOCK_TEXT)
+        assert len(pins) == 1
+        assert pins[0].parent_normalized == "2020 ND 10"
+
+    def test_unmarked_block_quote_still_mislinks(self):
+        # The same text without the marker: the nearest full cite wins.
+        # Documents why the marker is needed (and that it is what fixes it).
+        pins = self._pins(self.BLOCK_TEXT.replace("> ", ""))
+        assert pins[0].parent_normalized == "500 N.W.2d 100"
+
+    def test_id_inside_block_quote_keeps_the_quotes_own_antecedent(self):
+        text = (
+            "[¶5] State v. Abel, 2020 ND 10, ¶ 5, explained:\n\n"
+            "> Crow v. Dove, 500 N.W.2d 100, 104 (N.D. 1993), controls. "
+            "Id. at 105.\n"
+        )
+        pins = self._pins(text)
+        assert pins[0].parent_normalized == "500 N.W.2d 100"
+
+    def test_block_quote_cite_is_still_its_own_entry(self):
+        from jetcite.scanner import scan_text
+        cites = scan_text(self.BLOCK_TEXT, resolve=False)
+        assert any(c.normalized == "500 N.W.2d 100" for c in cites)
+
+    def test_block_quote_line_spans(self):
+        from jetcite.scanner import _quoted_spans
+        text = "Lead-in:\n\n> quoted “inner” line\n   > indented marker\nA > B\n"
+        first = text.index("> quoted")
+        second = text.index("   > indented")
+        assert _quoted_spans(text) == [
+            (first, text.index("\n", first)),
+            (second, text.index("\n", second)),
+        ]
+
 
 # ── Id. antecedent guards: parentheticals, ¶ pins, unparsed sources ──────────
 
