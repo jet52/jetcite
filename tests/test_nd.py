@@ -834,3 +834,86 @@ def test_adjacent_ndcc_sections_both_still_match():
     text = "N.D.C.C. § 11-11-39, N.D.C.C. § 11-11-43."
     assert [c.normalized for c in scan_text(text, resolve=False)] == [
         "N.D.C.C. § 11-11-39", "N.D.C.C. § 11-11-43"]
+
+
+# ---------------------------------------------------------------------------
+# Arity names the unit: a three-group chapter is the Administrative Code's
+# ---------------------------------------------------------------------------
+
+def _norms(text):
+    return [c.normalized for c in NDMatcher().find_all(text)]
+
+
+@pytest.mark.parametrize("text, expected", [
+    # (N.D.A.C. § 43-05-01-02) the truncation that wrote N.D.C.C. ch. 43-02
+    ("will be processed under chapter 43-02-05.", ["N.D.A.C. ch. 43-02-05"]),
+    # (N.D.C.C. § 15-72-01) a decimal article
+    ("under chapter 69-05.2-12. The", ["N.D.A.C. ch. 69-05.2-12"]),
+    ("chapter 43-02-05.1 governs", ["N.D.A.C. ch. 43-02-05.1"]),
+    # the named form used to yield the phantom beside the real cite
+    ("under N.D. Admin. Code ch. 43-02-05.", ["N.D.A.C. ch. 43-02-05"]),
+    # a number wrapped across a line is still one number
+    ("chapter 43-02-\n05 applies", ["N.D.A.C. ch. 43-02-05"]),
+    # (N.D.A.C. § 43-05-01-02.1) a list
+    ("the provisions of chapters 43-02-03 and 43-02-05 when applicable",
+     ["N.D.A.C. ch. 43-02-03", "N.D.A.C. ch. 43-02-05"]),
+    ("N.D. Admin. Code chs. 43-02-03 and 43-02-05",
+     ["N.D.A.C. ch. 43-02-03", "N.D.A.C. ch. 43-02-05"]),
+])
+def test_three_group_chapter_is_ndac(text, expected):
+    assert _norms(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("under chapter 38-22 of the code", ["N.D.C.C. ch. 38-22"]),
+    ("under chapter 28-\n32 and", ["N.D.C.C. ch. 28-32"]),
+    # a range of chapters keeps its anchor
+    ("N.D.C.C. chs. 32-03.1 - 32-03.2", ["N.D.C.C. ch. 32-03.1"]),
+    ("chapters 27-20 and 27-21 govern",
+     ["N.D.C.C. ch. 27-20", "N.D.C.C. ch. 27-21"]),
+])
+def test_two_group_chapter_stays_ndcc(text, expected):
+    assert _norms(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    # (N.D.A.C. § 112-04-02-02) a Century Code section called a chapter is
+    # read as the section: not an N.D.A.C. chapter, not N.D.C.C. ch. 43-61
+    ("established under North Dakota Century Code chapter 43-61-03. History",
+     ["N.D.C.C. § 43-61-03"]),
+    ("under N.D.C.C. ch. 43-61-03.", ["N.D.C.C. § 43-61-03"]),
+    # the label after the number, as the opinions write it
+    ("Pursuant to the provisions of chapter 15-47-27 of the North Dakota Century Code, and",
+     ["N.D.C.C. § 15-47-27"]),
+    ("in violation of the provisions of Chapter 10-04-17, N.D.C.C. In this action",
+     ["N.D.C.C. § 10-04-17"]),
+    ("sentencing provisions of chapter 12.1-32-01, NDCC. These statutes",
+     ["N.D.C.C. § 12.1-32-01"]),
+    # a range gives its first member
+    ("in accordance with Chapter 58–03–11 to 58–03–15 of the North Dakota Century Code.",
+     ["N.D.C.C. § 58-03-11"]),
+])
+def test_century_code_section_called_a_chapter(text, expected):
+    assert _norms(text) == expected
+
+
+def test_four_group_number_called_a_chapter_writes_no_phantom():
+    # (N.D.A.C. § 33.1-10-15-02)
+    assert _norms("as defined in chapter 33.1-10-04.2-01 [10 CFR 35.2]") == []
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("N.D.A.C. § 108-01-01-01 applies", "N.D.A.C. § 108-01-01-01"),
+    ("section 108-01-01-01 applies", "N.D.A.C. § 108-01-01-01"),
+    ("N.D. Admin. Code ch. 112-04-02", "N.D.A.C. ch. 112-04-02"),
+    ("chapter 112-04-02 applies", "N.D.A.C. ch. 112-04-02"),
+])
+def test_ndac_three_digit_title(text, expected):
+    assert _norms(text) == [expected]
+
+
+def test_admin_label_after_outranks_century_code_label_before():
+    # (1991 opinion) two sentences; the first one's label is not the chapter's
+    text = ("found in Chapter 28–32, N.D.C.C. Chapter 75–01–01, N.D.A.C., "
+            "describes the organization")
+    assert _norms(text) == ["N.D.C.C. ch. 28-32", "N.D.A.C. ch. 75-01-01"]
