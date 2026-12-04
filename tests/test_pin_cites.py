@@ -205,18 +205,18 @@ def test_rule_pin_legacy_dict():
 
 
 def test_f3d_pin():
-    results = PinCiteMatcher().find_all("491 F.3d at 363")
+    results = PinCiteMatcher().find_all("512 F.3d at 363")
     assert len(results) == 1
     pin = results[0]
     assert pin.is_pin_cite
     assert pin.components["reporter"] == "F.3d"
-    assert pin.components["volume"] == "491"
+    assert pin.components["volume"] == "512"
     assert pin.pin_page == "363"
     assert pin.pinpoint == "at 363"
 
 
 def test_so_3d_pin():
-    results = PinCiteMatcher().find_all("409 So. 3d at 188")
+    results = PinCiteMatcher().find_all("387 So. 3d at 188")
     assert len(results) == 1
     assert results[0].components["reporter"] == "So. 3d"
     assert results[0].pin_page == "188"
@@ -241,7 +241,7 @@ def test_f_supp_2d_pin():
 
 
 def test_pin_page_range():
-    results = PinCiteMatcher().find_all("491 F.3d at 363-65")
+    results = PinCiteMatcher().find_all("512 F.3d at 363-65")
     assert len(results) == 1
     assert results[0].pin_page == "363-65"
 
@@ -317,8 +317,8 @@ def test_street_address_not_matched():
 
 def test_full_cite_not_matched_as_pin():
     """A full cite has no 'at' — the pin patterns must not fire on it."""
-    assert PinCiteMatcher().find_all("491 F.3d 355") == []
-    assert PinCiteMatcher().find_all("Niemeyer v. Niemeyer, 2024 ND 156, ¶ 8") == []
+    assert PinCiteMatcher().find_all("512 F.3d 210") == []
+    assert PinCiteMatcher().find_all("Whitcomb v. Whitcomb, 2024 ND 156, ¶ 8") == []
 
 
 # ── Scanner: linking, dedup invariants, source inheritance ───────────────────
@@ -326,23 +326,23 @@ def test_full_cite_not_matched_as_pin():
 
 def test_default_scan_unchanged_by_pins():
     """Without the flag, a doc with full + pin yields exactly the full cite."""
-    text = "Goss, 491 F.3d 355 (8th Cir. 2007). Later: Goss, 491 F.3d at 363."
+    text = "Harlow, 512 F.3d 210 (8th Cir. 2008). Later: Harlow, 512 F.3d at 363."
     citations = scan_text(text)
-    assert [c.normalized for c in citations] == ["491 F.3d 355"]
+    assert [c.normalized for c in citations] == ["512 F.3d 210"]
     assert all(not c.is_pin_cite for c in citations)
 
 
 def test_reporter_pin_links_to_parent():
-    text = "Goss, 491 F.3d 355 (8th Cir. 2007). Later: Goss, 491 F.3d at 363."
+    text = "Harlow, 512 F.3d 210 (8th Cir. 2008). Later: Harlow, 512 F.3d at 363."
     citations = scan_text(text, include_pin_cites=True)
     fulls, pins = _fulls(citations), _pins(citations)
-    assert [c.normalized for c in fulls] == ["491 F.3d 355"]
+    assert [c.normalized for c in fulls] == ["512 F.3d 210"]
     assert len(pins) == 1
     pin = pins[0]
-    assert pin.parent_normalized == "491 F.3d 355"
+    assert pin.parent_normalized == "512 F.3d 210"
     assert pin.position > fulls[0].position
     # Shape 2: the short-form name preceding the pin is captured
-    assert pin.antecedent_name == "Goss"
+    assert pin.antecedent_name == "Harlow"
     # Sources inherited from the parent
     assert [s.url for s in pin.sources] == [s.url for s in fulls[0].sources]
     assert pin.sources
@@ -350,13 +350,13 @@ def test_reporter_pin_links_to_parent():
 
 def test_name_pin_resolves_via_name_map():
     text = (
-        "Goss Int'l Corp. v. Man Roland Druckmaschinen AG, 491 F.3d 355 "
-        "(8th Cir. 2007). The principle is settled. Goss at 365."
+        "Harlow Mills, Inc. v. Brandt Werke AG, 512 F.3d 210 "
+        "(8th Cir. 2008). The principle is settled. Harlow at 365."
     )
     citations = scan_text(text, include_pin_cites=True)
     pins = _pins(citations)
     assert len(pins) == 1
-    assert pins[0].parent_normalized == "491 F.3d 355"
+    assert pins[0].parent_normalized == "512 F.3d 210"
     assert pins[0].pin_page == "365"
 
 
@@ -368,7 +368,7 @@ def test_unresolvable_name_pin_dropped():
 
 def test_unresolved_reporter_pin_kept_as_warning():
     """Explicit pin syntax with no antecedent is a brief-writing error."""
-    text = "As the court held, 491 F.3d at 363."
+    text = "As the court held, 512 F.3d at 363."
     citations = scan_text(text, include_pin_cites=True)
     pins = _pins(citations)
     assert len(pins) == 1
@@ -386,18 +386,18 @@ def test_id_resolves_to_preceding_cite():
 
 
 def test_id_chain_resolves_transitively():
-    text = "Goss, 491 F.3d 355 (8th Cir. 2007). Id. at 359. Id. at 363."
+    text = "Harlow, 512 F.3d 210 (8th Cir. 2008). Id. at 359. Id. at 363."
     citations = scan_text(text, include_pin_cites=True)
     pins = _pins(citations)
     assert len(pins) == 2
-    assert all(p.parent_normalized == "491 F.3d 355" for p in pins)
+    assert all(p.parent_normalized == "512 F.3d 210" for p in pins)
     # Chained pin inherits the full parent's sources, not the prior pin's span
     assert pins[1].sources == pins[0].sources
 
 
 def test_id_after_parallel_pair_resolves():
     """A parallel pair is one authority — not an ambiguous antecedent."""
-    text = "Niemeyer v. Niemeyer, 2024 ND 156, ¶ 8, 9 N.W.3d 100. Id. ¶ 9."
+    text = "Whitcomb v. Whitcomb, 2024 ND 156, ¶ 8, 9 N.W.3d 100. Id. ¶ 9."
     citations = scan_text(text, include_pin_cites=True)
     pins = _pins(citations)
     assert len(pins) == 1
@@ -573,7 +573,7 @@ def test_id_at_with_no_antecedent_kept():
 
 def test_neutral_at_pin_after_earlier_full_cite():
     """Second occurrence in 'at ¶' form becomes a pin on the earlier cite."""
-    text = "Niemeyer v. Niemeyer, 2024 ND 156, ¶ 8. Later: 2024 ND 156 at ¶ 14."
+    text = "Whitcomb v. Whitcomb, 2024 ND 156, ¶ 8. Later: 2024 ND 156 at ¶ 14."
     citations = scan_text(text, include_pin_cites=True)
     fulls, pins = _fulls(citations), _pins(citations)
     assert [c.normalized for c in fulls] == ["2024 ND 156"]
@@ -601,7 +601,7 @@ def test_fixture_brief_end_to_end():
     # Default scan: no pins, no phantom cites
     default = scan_text(text)
     norms = [c.normalized for c in default]
-    assert "491 F.3d 355" in norms
+    assert "512 F.3d 210" in norms
     assert "2024 ND 907" in norms
     assert "9 N.W.3d 100" in norms
     assert all(not c.is_pin_cite for c in default)
@@ -614,13 +614,13 @@ def test_fixture_brief_end_to_end():
     assert not any("363 Main" in p.normalized for p in pins)
     assert not any(p.normalized.startswith(("Smith", "Idaho")) for p in pins)
 
-    # Shape 1 + 2: Goss reporter pin
-    goss_pin = by_norm["491 F.3d at 363"]
-    assert goss_pin.parent_normalized == "491 F.3d 355"
+    # Shape 1 + 2: Harlow reporter pin
+    harlow_pin = by_norm["512 F.3d at 363"]
+    assert harlow_pin.parent_normalized == "512 F.3d 210"
 
     # Shape 3: bare-name pins
-    assert by_norm["Goss at 365"].parent_normalized == "491 F.3d 355"
-    assert by_norm["Niemeyer, ¶ 12"].parent_normalized in (
+    assert by_norm["Harlow at 365"].parent_normalized == "512 F.3d 210"
+    assert by_norm["Whitcomb, ¶ 12"].parent_normalized in (
         "2024 ND 907", "9 N.W.3d 100")
 
     # Neutral "at ¶" short form linked to the earlier full cite
@@ -637,7 +637,7 @@ def test_fixture_brief_end_to_end():
 
 
 def test_pin_cite_legacy_type():
-    text = "Goss, 491 F.3d 355 (8th Cir. 2007). Id. at 359."
+    text = "Harlow, 512 F.3d 210 (8th Cir. 2008). Id. at 359."
     citations = scan_text(text, include_pin_cites=True)
     pin = _pins(citations)[0]
     assert legacy_cite_type(pin) == PIN_CITE_TYPE
@@ -645,14 +645,14 @@ def test_pin_cite_legacy_type():
 
 
 def test_to_dict_pin_keys_only_on_pins():
-    text = "Goss, 491 F.3d 355 (8th Cir. 2007). Id. at 359."
+    text = "Harlow, 512 F.3d 210 (8th Cir. 2008). Id. at 359."
     citations = scan_text(text, include_pin_cites=True)
     full_d = _fulls(citations)[0].to_dict()
     pin_d = _pins(citations)[0].to_dict()
     assert "is_pin_cite" not in full_d
     assert "parent_normalized" not in full_d
     assert pin_d["is_pin_cite"] is True
-    assert pin_d["parent_normalized"] == "491 F.3d 355"
+    assert pin_d["parent_normalized"] == "512 F.3d 210"
     assert pin_d["pin_page"] == "359"
 
 
@@ -690,11 +690,11 @@ class TestParallelPairPinLinking:
 
     def test_name_paragraph_pin_links_to_neutral(self):
         # Civil caption: the antecedent-name key is the first party, so a
-        # name pin resolves ("Niemeyer"); criminal "State v. X" captions
+        # name pin resolves ("Whitcomb"); criminal "State v. X" captions
         # key on "State" and are out of scope here.
-        text = ("Niemeyer v. Niemeyer, 2024 ND 156, ¶ 8, 9 N.W.3d 100, "
+        text = ("Whitcomb v. Whitcomb, 2024 ND 156, ¶ 8, 9 N.W.3d 100, "
                 "requires specific findings. More discussion follows. "
-                "Niemeyer, ¶ 12.")
+                "Whitcomb, ¶ 12.")
         pins = self._pins(text)
         pin = next(p for p in pins if p.pin_paragraph == "12")
         assert pin.parent_normalized == "2024 ND 156"
@@ -743,18 +743,18 @@ class TestCriminalCaptionNamePins:
         assert pin.parent_normalized == "499 N.W.2d 568"
 
     def test_individual_surname_is_last_word(self):
-        text = ("Energy Co. v. Pat Gion, 2026 ND 999, ¶ 3, holds otherwise. "
-                "We are not persuaded. Gion, ¶ 5.")
+        text = ("Acme Co. v. Pat Quill, 2026 ND 999, ¶ 3, holds otherwise. "
+                "We are not persuaded. Quill, ¶ 5.")
         pins = self._pins(text)
         pin = next(p for p in pins if p.pin_paragraph == "5")
         assert pin.parent_normalized == "2026 ND 999"
 
     def test_first_party_short_form_still_resolves(self):
-        text = ("Goss Int'l Corp. v. Man Roland Druckmaschinen AG, 491 F.3d "
-                "355 (8th Cir. 2007), counsels caution. Goss at 363.")
+        text = ("Harlow Mills, Inc. v. Brandt Werke AG, 512 F.3d "
+                "210 (8th Cir. 2008), counsels restraint. Harlow at 363.")
         pins = self._pins(text)
         pin = next(p for p in pins if p.pin_page == "363")
-        assert pin.parent_normalized == "491 F.3d 355"
+        assert pin.parent_normalized == "512 F.3d 210"
 
     def test_unrelated_name_still_drops(self):
         text = ("State v. Gonzalez, 2024 ND 4, ¶ 6, governs. "
@@ -792,7 +792,7 @@ class TestBareIdPinpointInheritance:
         assert bare[0].pin_paragraph == "9"
 
     def test_bare_id_inherits_prior_pin_page(self):
-        text = ("Goss, 491 F.3d 355 (8th Cir. 2007). Id. at 363. "
+        text = ("Harlow, 512 F.3d 210 (8th Cir. 2008). Id. at 363. "
                 "The court agreed. Id.")
         pins = self._pins(text)
         bare = next(p for p in pins if p.components.get("pinpoint_inherited"))
@@ -800,8 +800,8 @@ class TestBareIdPinpointInheritance:
         assert bare.pinpoint == "at 363"
 
     def test_bare_id_inherits_repeat_paragraph(self):
-        text = ("Niemeyer v. Niemeyer, 2024 ND 156, ¶ 8, holds so. "
-                "Later: Niemeyer, 2024 ND 156, ¶ 12. Id.")
+        text = ("Whitcomb v. Whitcomb, 2024 ND 156, ¶ 8, holds so. "
+                "Later: Whitcomb, 2024 ND 156, ¶ 12. Id.")
         pins = self._pins(text, include_occurrences=True)
         bare = next(p for p in pins if p.raw_text == "Id.")
         assert bare.pin_paragraph == "12"

@@ -143,13 +143,13 @@ def test_real_p3d():
     assert len(results) == 1
 
 
-# ── Truncation regression: pin-cite short forms (Gion redline 2026-04-25) ────
+# ── Truncation regression: pin-cite short forms (regression, 2026-04-25) ────
 
 
 def test_so_3d_pin_cite_no_truncation():
-    """`409 So. 3d at 188` must NOT produce a phantom `409 So. 3` citation."""
+    """`387 So. 3d at 188` must NOT produce a phantom `387 So. 3` citation."""
     m = RegionalReporterMatcher()
-    results = m.find_all("Niemeyer, 409 So. 3d at 188.")
+    results = m.find_all("Whitcomb, 387 So. 3d at 188.")
     assert results == []
 
 
@@ -157,12 +157,12 @@ def test_full_so_3d_then_pin_cite_dedup():
     """Full + pin cite combination yields exactly one entry."""
     m = RegionalReporterMatcher()
     text = (
-        "Niemeyer v. Niemeyer, 409 So. 3d 186, 188 (Fla. Dist. Ct. App. 2025); "
-        "see also id., 409 So. 3d at 190."
+        "Whitcomb v. Whitcomb, 387 So. 3d 40, 188 (Fla. Dist. Ct. App. 2024); "
+        "see also id., 387 So. 3d at 190."
     )
     results = m.find_all(text)
     assert len(results) == 1
-    assert results[0].normalized == "409 So. 3d 186"
+    assert results[0].normalized == "387 So. 3d 40"
 
 
 def test_sw_3d_pin_cite_no_truncation():

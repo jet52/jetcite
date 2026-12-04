@@ -323,7 +323,7 @@ consumers see byte-identical output without the flag.
 | `is_pin_cite` | `bool` | This citation is a short form |
 | `parent_normalized` | `str \| None` | The full cite it refers to; `None` when explicit pin syntax was found but no antecedent resolved (kept as a warning) |
 | `pin_page` / `pin_paragraph` | `str \| None` | The pinpoint the short form carries |
-| `components["shape"]` | `str` | `reporter_pin` (`491 F.3d at 363`), `name_pin` (`Goss at 365`), `id` (`Id. at 78`), or `rule_pin` (`Rule 27(a)`) |
+| `components["shape"]` | `str` | `reporter_pin` (`512 F.3d at 363`), `name_pin` (`Harlow at 365`), `id` (`Id. at 78`), or `rule_pin` (`Rule 27(a)`) |
 | `components["unparsed_antecedent"]` | `str` | Set on an `id` left unresolved because a source jetcite does not parse sits between it and the last authority: `brief` (`At. Br. 18, ¶ 28`), `record` (`R45:12`, `Doc. 45`), or `transcript` (`Tr. 45`). Also in the legacy dict as `unparsed_antecedent` |
 
 Short forms inherit their parent's sources. Unresolvable bare names are dropped rather than guessed.

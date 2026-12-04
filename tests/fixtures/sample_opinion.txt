@@ -14,7 +14,7 @@ Filed: March 6, 2026
 
 State of North Dakota,                   Plaintiff and Appellee
      v.
-Pat Gion,                                Defendant and Appellant
+Pat Quill,                                Defendant and Appellant
 
                         No. 20990001
 
@@ -25,20 +25,20 @@ OPINION OF THE COURT
 
 Thorne, Chief Justice.
 
-[¶1] Gion appeals from a criminal judgment entered after a jury
+[¶1] Quill appeals from a criminal judgment entered after a jury
 found him guilty of possession of a controlled substance in violation of
-N.D.C.C. § 19-03.1-23. Gion argues the district court erred by denying
+N.D.C.C. § 19-03.1-23. Quill argues the district court erred by denying
 his motion to suppress evidence. We affirm.
 
                               I
 
-[¶2] On August 15, 2025, Officer Brown stopped Gion's vehicle for a
+[¶2] On August 15, 2025, Officer Brown stopped Quill's vehicle for a
 broken taillight. During the stop, Officer Brown observed drug
 paraphernalia in plain view. See State v. Marek, 2013 ND 901, ¶ 8,
 999 N.W.2d 901. Officer Brown conducted a search of the vehicle and
 discovered methamphetamine.
 
-[¶3] Gion moved to suppress the evidence, arguing the stop was
+[¶3] Quill moved to suppress the evidence, arguing the stop was
 pretextual. The district court denied the motion, finding the stop was
 justified under N.D.C.C. § 39-06.1-06 and N.D.R.Crim.P. 12.
 
@@ -67,13 +67,13 @@ N.D.C.C. § 39-21-19. This provided an objectively reasonable basis for
 the stop. See City of Ashford v. Danforth, 2011 ND 904, ¶ 10, 999 N.W.2d
 904.
 
-[¶8] Gion relies on State v. Holloway, 2000 ND 905, ¶ 15, 999 N.W.2d
+[¶8] Quill relies on State v. Holloway, 2000 ND 905, ¶ 15, 999 N.W.2d
 905, for the proposition that pretextual stops violate the North Dakota
 Constitution even when objectively justified. However, this Court
 subsequently clarified in State v. Prentiss, 2019 ND 903, ¶ 12, 999
 N.W.2d 903, that we follow the federal standard articulated in Whren.
 
-[¶9] Gion also argues the search exceeded the scope of the stop. Under
+[¶9] Quill also argues the search exceeded the scope of the stop. Under
 the plain view doctrine, an officer who is lawfully present may seize
 contraband in plain view. State v. Whitlock, 2005 ND 906, ¶ 14, 999
 N.W.2d 906. This principle is well established under both 42 U.S.C.

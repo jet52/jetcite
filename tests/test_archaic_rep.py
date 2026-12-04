@@ -127,8 +127,8 @@ def test_reporters_whose_name_contains_rep_are_left_alone(text):
     ("200 F. 100", "200 F. 100"),
     ("140 S. Ct. 1731", "140 S. Ct. 1731"),
     ("505 U.S. 377", "505 U.S. 377"),
-    ("409 So. 3d 188", "409 So. 3d 188"),
-    ("491 F.3d 355", "491 F.3d 355"),
+    ("387 So. 3d 188", "387 So. 3d 188"),
+    ("512 F.3d 210", "512 F.3d 210"),
 ])
 def test_modern_forms_unchanged(text, want):
     assert want in norms(text)
