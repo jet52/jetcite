@@ -372,6 +372,7 @@ North Dakota authority, use the ndlaw MCP server (`https://ndlaw.org/mcp`).
 - Public and Private Laws (`Pub. L. No. 111-148`; linked from the 104th Congress, 1995, on; earlier ones are recognized without a URL)
 - Statutes at Large (`124 Stat. 119`; volume 1, 1789, on)
 - Federal Register (`81 Fed. Reg. 31,376`, `81 FR 31376`; volume 1, 1936, on)
+- Short forms and page pins for both paginated series: `124 Stat. at 242`, `81 Fed. Reg. at 31,380`, and `Id. at 31,380` after either (page pins elsewhere still refer only to cases)
 - Federal rules (FRCP, FRCrP, FRE, FRAP, FRBP)
 - All federal case reporters (U.S., S. Ct., F.3d/4th, F. Supp., L. Ed., B.R., etc.)
 

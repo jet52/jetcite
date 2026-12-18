@@ -160,3 +160,48 @@ def test_legacy_types_and_hints():
     stat = lookup("124 Stat. 119")
     assert legacy_cite_type(stat) == "session_law"
     assert to_legacy_dict(stat)["url"] == f"{GOV}/statute/124/119?link-type=pdf"
+
+
+# ── Short forms and Id. page pins ────────────────────────────────
+
+
+def _pins(text):
+    return [(c.raw_text, c.pin_page, c.parent_normalized)
+            for c in scan_text(text, include_pin_cites=True,
+                               include_occurrences=True) if c.is_pin_cite]
+
+
+def test_id_page_pin_reaches_the_federal_register():
+    got = _pins("81 Fed. Reg. 31,376, 31,380 (May 23, 2016). Id. at 31,402.")
+    assert got == [("Id. at 31,402", "31,402", "81 Fed. Reg. 31,376")]
+
+
+def test_federal_register_short_form():
+    got = _pins("81 Fed. Reg. 31,376 (May 23, 2016). See 81 Fed. Reg. at 31,390.")
+    assert got == [("81 Fed. Reg. at 31,390", "31,390", "81 Fed. Reg. 31,376")]
+
+
+def test_statutes_at_large_short_form_and_chained_id():
+    got = _pins("124 Stat. 119, 242 (2010). See 124 Stat. at 250; id. at 260.")
+    assert got == [("124 Stat. at 250", "250", "124 Stat. 119"),
+                   ("id. at 260", "260", "124 Stat. 119")]
+
+
+def test_bare_id_inherits_a_statutes_at_large_page():
+    pin = [c for c in scan_text("124 Stat. 119, 242 (2010). Id.",
+                                include_pin_cites=True,
+                                include_occurrences=True) if c.is_pin_cite][0]
+    assert pin.pin_page == "242" and pin.pinpoint == "at 242"
+
+
+def test_page_pin_still_skips_a_code_section():
+    # A U.S.C. section takes subdivision pins, never pages: "id. at 367"
+    # after one reaches back to the case.
+    got = _pins("Smith v. Jones, 512 F.3d 363, 365 (8th Cir. 2008); "
+                "42 U.S.C. § 1983. Id. at 367.")
+    assert got == [("Id. at 367", "367", "512 F.3d 363")]
+
+
+def test_spaced_comma_is_not_a_thousands_separator():
+    got = _pins("512 F.3d 363 (8th Cir. 2008). Id. at 12, 15.")
+    assert got == [("Id. at 12", "12", "512 F.3d 363")]
