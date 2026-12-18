@@ -232,7 +232,7 @@ vendored copy):
 | `www.courtlistener.com` | Case-law fallback URLs and source verification |
 | `supreme.justia.com` | U.S. Reports opinion pages |
 | `www.law.cornell.edu` | Federal rule pages (FRCP, FRE, etc.) |
-| `www.govinfo.gov` | U.S. Code section links |
+| `www.govinfo.gov` | U.S. Code, Public Law, Statutes at Large and Federal Register links |
 | `www.ecfr.gov` | C.F.R. section links |
 | `ndlegis.gov` | NDCC, NDAC |
 | `ndconst.org` | ND Constitution |
@@ -369,6 +369,9 @@ North Dakota authority, use the ndlaw MCP server (`https://ndlaw.org/mcp`).
 - U.S. Constitution (articles, amendments)
 - U.S. Code (U.S.C.)
 - Code of Federal Regulations (C.F.R.)
+- Public and Private Laws (`Pub. L. No. 111-148`; linked from the 104th Congress, 1995, on; earlier ones are recognized without a URL)
+- Statutes at Large (`124 Stat. 119`; volume 1, 1789, on)
+- Federal Register (`81 Fed. Reg. 31,376`, `81 FR 31376`; volume 1, 1936, on)
 - Federal rules (FRCP, FRCrP, FRE, FRAP, FRBP)
 - All federal case reporters (U.S., S. Ct., F.3d/4th, F. Supp., L. Ed., B.R., etc.)
 
@@ -414,7 +417,7 @@ North Dakota authority, use the ndlaw MCP server (`https://ndlaw.org/mcp`).
 | apps.azsos.gov | Chapter PDFs | A.A.C. |
 | www.azcourts.gov | Rules index page | Arizona court rules |
 | www.legis.iowa.gov | Section/rule/chapter PDFs | Iowa Code, Iowa Admin. Code, Iowa Court Rules, Iowa Constitution |
-| govinfo.gov | USC section links | U.S. Code |
+| govinfo.gov | Link-service URLs (USC sections; Public Law HTML and PDF; Statutes at Large and Federal Register PDFs opened at the cited page) | U.S. Code, Pub. L., Stat., Fed. Reg. |
 | ecfr.gov | Current CFR section links | C.F.R. |
 | constitution.congress.gov | Article and amendment pages (official, link-out) | U.S. Constitution |
 | constitutioncenter.org | Article and amendment pages | U.S. Constitution |
