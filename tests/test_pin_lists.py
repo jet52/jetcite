@@ -87,6 +87,20 @@ def test_parallel_cite_links_across_the_list(pins):
     assert by["999 N.W.2d 9175"].antecedent_name == "Interest of Roe"
 
 
+@pytest.mark.parametrize("pins", ["¶¶ 11, 25", "¶¶ 9, 11, 25", "¶¶ 9 and 25"])
+def test_parallel_cite_links_when_the_comma_after_the_list_is_missing(pins):
+    by = {c.normalized: c for c in _scan(
+        f"State v. Doe, 2000 ND 922, {pins} 999 N.W.2d 9175.")}
+    assert by["2000 ND 922"].parallel_cites == ["999 N.W.2d 9175"]
+    assert by["999 N.W.2d 9175"].antecedent_name == "State v. Doe"
+
+
+def test_a_paragraph_break_after_a_list_is_not_a_missing_comma():
+    by = {c.normalized: c for c in _scan(
+        "State v. Doe, 2000 ND 922, ¶¶ 11, 25\n\n999 N.W.2d 9175 is another case.")}
+    assert by["2000 ND 922"].parallel_cites == []
+
+
 def test_semicolon_after_a_list_is_still_only_suspected():
     by = {c.normalized: c for c in _scan(
         "Interest of Roe, 2000 ND 922, ¶¶ 9, 12, 15; 999 N.W.2d 9175.")}

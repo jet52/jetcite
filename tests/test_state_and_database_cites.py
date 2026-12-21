@@ -26,6 +26,8 @@ def _by(text):
     ("999 N.J. Super. 501", "999 N.J. Super. 501"),
     ("999 Pa.Super. 501", "999 Pa. Super. 501"),
     ("999 Mass. App. Ct. 501", "999 Mass. App. Ct. 501"),
+    ("999 Mass.App.Ct. 501", "999 Mass. App. Ct. 501"),
+    ("999 Mass. App.Ct. 501", "999 Mass. App. Ct. 501"),
     ("999 Wis. 2d 501", "999 Wis. 2d 501"),
     ("999 Minn. 501", "999 Minn. 501"),
 ])
@@ -44,6 +46,7 @@ def test_official_reporter_keeps_its_pin_and_its_parallel():
 @pytest.mark.parametrize("full, short", [
     ("999 Ill. App. 3d 501", "999 Ill. App. 3d at 509"),
     ("999 Neb. 501", "999 Neb. at 505"),
+    ("999 Mass. App. Ct. 501", "999 Mass.App.Ct. at 505"),
     ("99 Wn. App. 2d 501", "99 Wn. App. 2d at 509"),
     ("999 Cal. Rptr. 3d 501", "999 Cal.Rptr.3d at 505"),
 ])
@@ -84,6 +87,29 @@ def test_westlaw_cite():
     "2022 Tex. App. LEXIS 99999", "2019 U.S. Dist. LEXIS 12345", "2020 N.D. LEXIS 88"])
 def test_lexis_cite(cite):
     assert cite in _by(f"Doe v. Roe, {cite}.")
+
+
+@pytest.mark.parametrize("printed, normalized", [
+    ("2022 Minn.App. LEXIS 99999", "2022 Minn. App. LEXIS 99999"),
+    ("2022 Tenn.App.LEXIS 99999", "2022 Tenn. App. LEXIS 99999"),
+    ("2022 U.S.Dist. LEXIS 99999", "2022 U.S. Dist. LEXIS 99999"),
+    ("2022 N.D. LEXIS 99999", "2022 N.D. LEXIS 99999"),
+])
+def test_one_spelling_for_one_database(printed, normalized):
+    assert normalized in _by(f"Doe v. Roe, {printed}.")
+
+
+@pytest.mark.parametrize("text, name", [
+    ("Orange Hose Company, No. 1 v. Roe, 9 N.D. 9001", "Roe"),
+    ("Orange Lodge, No. 77, A. B. C. v. Roe, 9 N. D. 9001", "A. B. C. v. Roe"),
+    ("Order of Oranges, No. 778 vs. Roe, 9 N.D. 9001", "Roe"),
+    ("Doe v. Roe, No. 01-23-45678-CV, 2022 WL 9999999", "Doe v. Roe"),
+    ("Doe v. Roe, Nos. 22-1 & 22-2, 2022 WL 9999999", "Doe v. Roe"),
+])
+def test_docket_number_is_not_a_partys_number(text, name):
+    """"Company, No. 1 v. Roe" lost its name to the docket-number rule."""
+    got = _scan(text)[0].antecedent_name
+    assert got and got.endswith(name)
 
 
 @pytest.mark.parametrize("prose", [
