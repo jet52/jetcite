@@ -288,7 +288,8 @@ Each `Citation` object has:
 | `jurisdiction` | `str` | `"us"`, `"nd"`, `"oh"`, etc. |
 | `normalized` | `str` | Canonical Bluebook form |
 | `components` | `dict` | Parsed parts (volume, reporter, page, title, section, etc.) |
-| `pinpoint` | `str \| None` | Page, paragraph, or subsection pinpoint |
+| `pinpoint` | `str \| None` | Page, paragraph, or subsection pinpoint (the first, when the citation lists several) |
+| `pins` | `list[Pin]` | Every member of a pinpoint list on a case citation: `¶¶ 7, 12` or `477, 480`, each with its `value`, `kind` (`paragraph`/`page`), `position`, and `length` (batch mode; empty when there is only one pinpoint). A range such as `7-9` is one member |
 | `sources` | `list[Source]` | Available URLs with name and verification status |
 | `parallel_cites` | `list[str]` | Normalized forms of parallel citations (batch mode) |
 | `suspected_parallel_cites` | `list[str]` | Cites the source appears to have meant as parallels but punctuated as separate authorities (batch mode; see note below) |
