@@ -1,6 +1,6 @@
 ---
 name: jetcite
-version: 3.4.0
+version: 3.4.1
 description: Parse American legal citations from text and generate URLs to official government sources.
 ---
 
