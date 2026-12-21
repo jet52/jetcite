@@ -674,3 +674,71 @@ def test_generic_fetch_skips_link_only_hosts():
          patch("jetcite.fetch.httpx.get") as generic:
         assert fetch_text(cite) is None
     generic.assert_not_called()
+
+
+# ── Page breaks and shared citations ─────────────────────────────
+
+
+@pytest.mark.parametrize("html", [
+    '<p>the court <page-number citation-index="1" label="60">*60</page-number>shall</p>',
+    '<p>the court <span class="star-pagination" label="60"> \n   *60\n   </span> shall</p>',
+    '<p>the court <span class="star-pagination">*60</span> shall</p>',
+])
+def test_page_breaks_become_star_pages(html):
+    assert " ".join(_clean_html_to_markdown(html).split()) == "the court [*60] shall"
+
+
+def _lookup(clusters, texts, expected_name=None):
+    """Run a lookup whose clusters' opinions return the given texts."""
+    lookup = MagicMock(status_code=200)
+    lookup.json.return_value = [{"status": 300, "clusters": clusters}]
+
+    def get(url, **_):
+        r = MagicMock(status_code=200)
+        r.json.return_value = {"html": texts[url.rstrip("/").rsplit("/", 1)[1]]}
+        return r
+
+    with patch("jetcite.sources.courtlistener.httpx.post", return_value=lookup), \
+         patch("jetcite.sources.courtlistener.httpx.get", side_effect=get):
+        return _fetch_via_citation_lookup(
+            volume="999", reporter="Ga.", page="501", normalized="999 Ga. 501",
+            token="t", expected_name=expected_name)
+
+
+def _cluster(n, name, modified, filed="2006-01-04"):
+    return {"case_name": name, "date_modified": modified, "date_filed": filed,
+            "sub_opinions": [f"https://www.courtlistener.com/api/rest/v4/opinions/{n}/"]}
+
+
+def test_shared_page_resolves_to_the_case_the_document_names():
+    """Two cases begin at 999 Ga. 501; the later edit used to win."""
+    clusters = [_cluster(1, "In re Roe", "2024-11-08", "2006-01-02"),
+                _cluster(2, "In the Interest of St. Doe", "2024-11-07")]
+    texts = {"1": "<p>Zoning.</p>", "2": "<p>Easement.</p>"}
+    md, meta, _ = _lookup(clusters, texts, "In the Interest of St.Doe")
+    assert meta["case_name"] == "In the Interest of St. Doe"
+    assert "Easement." in md
+    # With no name to go on, the most recently modified record still wins.
+    assert _lookup(clusters, texts)[1]["case_name"] == "In re Roe"
+
+
+def test_second_record_of_the_case_supplies_page_breaks():
+    words = "the fence viewer is directed to mark each boundary as necessary " * 5
+    clusters = [_cluster(1, "In re Alex Q.", "2024"),
+                _cluster(2, "Orange Township v. Robin Q.", "2023")]
+    paged = f'<p>{words}<page-number label="9">*9</page-number>{words}</p>'
+    md, meta, _ = _lookup(clusters, {"1": f"<p>{words}{words}</p>", "2": paged},
+                          "In re Alex Q.")
+    assert "[*9]" in md
+    assert meta["case_name"] == "In re Alex Q."
+
+
+def test_a_different_case_never_supplies_page_breaks():
+    clusters = [_cluster(1, "In re Alex Q.", "2024"),
+                _cluster(2, "Smith v. Jones", "2023")]
+    other = ('<p>An entirely unrelated dispute about a boundary fence '
+             '<page-number label="9">*9</page-number> and an easement.</p>')
+    md, _, _ = _lookup(clusters, {
+        "1": "<p>The order moving a stone marker is vacated.</p>",
+        "2": other}, "In re Alex Q.")
+    assert "stone marker" in md and "[*9]" not in md
